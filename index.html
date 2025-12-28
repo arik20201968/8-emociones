@@ -294,8 +294,8 @@
 <div id="game-2-wrapper" class="game-wrapper">
     <div class="scrollable-area">
         <div id="g1-progress-container" style="width:100%; max-width:800px; margin-bottom:10px;">
-             <!-- Reutilizamos estilos pero ID diferente para lógica -->
-            <div id="g2-progress-bar" style="height:10px; background-color: var(--success); width: 0%; border-radius:5px;"></div>
+             <!-- Reutilizamos estilos pero con ID correcto para el juego 2 -->
+            <div id="g2-progress-bar" style="height:10px; background-color: var(--success); width: 0%; border-radius:5px; background-color: #ccc;"></div>
         </div>
 
         <div id="g2-active-game" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
@@ -489,13 +489,18 @@
 
     function g1_updateProgress() {
         const pct = (g1_index / g1_deck.length) * 100;
-        document.getElementById('g1-progress-bar').style.width = pct + '%';
+        const progressBar = document.getElementById('g1-progress-bar');
+        if (progressBar) {
+            progressBar.style.width = pct + '%';
+        }
     }
 
     function g1_handleAnswer(selected) {
         if (g1_index >= g1_deck.length) return;
         const current = g1_deck[g1_index];
         const cardEl = document.querySelector('#g1-card-stack .flashcard:last-child');
+        
+        if (!cardEl) return; // Validación de seguridad
 
         if (selected === current.correctAnswer) {
             g1_score++;
@@ -555,10 +560,19 @@
         g2_resetSlots();
         
         const pct = (g2_level / g2_deck.length) * 100;
-        document.getElementById('g2-progress-bar').style.width = pct + '%';
-        document.getElementById('g2-slot-primary').innerText = data.primary;
+        const progressBar = document.getElementById('g2-progress-bar');
+        if (progressBar) {
+            progressBar.style.width = pct + '%';
+        }
+        
+        const primarySlot = document.getElementById('g2-slot-primary');
+        if (primarySlot) {
+            primarySlot.innerText = data.primary;
+        }
 
         const pool = document.getElementById('g2-options-pool');
+        if (!pool) return;
+        
         pool.innerHTML = '';
         
         let ops = rawDataJ2.map(d => ({ text: d.opposite, type: 'opposite' }));
@@ -608,8 +622,12 @@
         g2_selection = { opposite: null, function: null };
         ['g2-slot-opposite', 'g2-slot-function'].forEach(id => {
             const s = document.getElementById(id);
-            s.innerText = "?"; s.className = s.className.replace('filled', '').replace('shake', '');
-            s.style.backgroundColor = ''; s.style.color = '';
+            if (s) {
+                s.innerText = "?"; 
+                s.classList.remove('filled', 'shake');
+                s.style.backgroundColor = ''; 
+                s.style.color = '';
+            }
         });
     }
 
