@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suite Educativa de Emociones</title>
+    <style>
+        /* --- ESTILOS GLOBALES Y VARIABLES --- */
+        :root {
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --primary: #4a90e2;
+            --secondary: #34495e;
+            --success: #2ecc71;
+            --error: #e74c3c;
+            --warning: #f1c40f;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+            
+            /* Colores específicos Juego 2 */
+            --g2-opposite: #e74c3c;
+            --g2-function: #9b59b6;
+            --g2-slot-bg: #e8e8e8;
+        }
+
+        body.dark-mode {
+            --bg-color: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --text-color: #f0f0f0;
+            --primary: #64b5f6;
+            --secondary: #95a5a6;
+            --shadow: 0 4px 6px rgba(0,0,0,0.5);
+            
+            --g2-opposite: #ec7063;
+            --g2-function: #af7ac5;
+            --g2-slot-bg: #34495e;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            transition: var(--transition);
+            overflow: hidden;
+        }
+
+        /* --- HEADER --- */
+        header {
+            padding: 15px;
+            background-color: var(--card-bg);
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        h1 { margin: 0; font-size: 1.1rem; }
+        
+        .header-controls button {
+            background: none;
+            border: 1px solid var(--text-color);
+            color: var(--text-color);
+            padding: 5px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-left: 5px;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+        .header-controls button:hover { background-color: rgba(0,0,0,0.05); }
+
+        /* --- MENÚ PRINCIPAL --- */
+        #main-menu {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            animation: fadeIn 0.5s;
+        }
+
+        .menu-card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+
+        .menu-card h2 { margin-top: 0; color: var(--primary); }
+        .menu-card p { opacity: 0.8; }
+
+        /* --- CONTENEDORES DE JUEGO --- */
+        .game-wrapper {
+            display: none; /* Ocultos por defecto */
+            flex: 1;
+            flex-direction: column;
+            overflow: hidden;
+            width: 100%;
+            height: 100%;
+        }
+
+        .scrollable-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- ESTILOS JUEGO 1: EMPAREJAMIENTO --- */
+        #g1-progress-container {
+            width: 100%; max-width: 600px; height: 10px; background-color: #ccc;
+            border-radius: 5px; margin-bottom: 20px; overflow: hidden;
+        }
+        #g1-progress-bar { height: 100%; width: 0%; background-color: var(--success); transition: width 0.3s; }
+
+        .card-stack {
+            position: relative; width: 100%; max-width: 600px; height: 220px;
+            perspective: 1000px; margin-bottom: 20px;
+        }
+
+        .flashcard {
+            background-color: var(--card-bg); padding: 25px; border-radius: 12px;
+            box-shadow: var(--shadow); position: absolute; width: 100%; height: 100%;
+            box-sizing: border-box; top: 0; left: 0; transition: var(--transition);
+            display: flex; flex-direction: column; justify-content: center;
+            align-items: center; text-align: center; border: 2px solid transparent;
+        }
+
+        .flashcard h3 { font-size: 0.9rem; text-transform: uppercase; color: var(--primary); margin-bottom: 10px; letter-spacing: 1px; }
+        .flashcard p { font-size: 1.1rem; line-height: 1.5; margin: 0; }
+
+        .g1-controls {
+            width: 100%; max-width: 800px; display: grid; grid-template-columns: repeat(2, 1fr);
+            gap: 10px; padding: 10px; margin-top: auto;
+        }
+        @media (min-width: 600px) { .g1-controls { grid-template-columns: repeat(4, 1fr); } }
+
+        .emotion-btn {
+            background-color: var(--primary); color: white; border: none; padding: 15px;
+            border-radius: 8px; font-size: 1rem; cursor: pointer; transition: transform 0.1s; font-weight: bold;
+        }
+        .emotion-btn:active { transform: scale(0.95); }
+
+        /* Animaciones J1 */
+        .slide-out-correct { transform: translateX(150%) rotate(10deg); opacity: 0; }
+        .shake-error { animation: shake 0.5s; border-color: var(--error); }
+
+        /* --- ESTILOS JUEGO 2: CIRCUITOS --- */
+        .circuit-board {
+            display: flex; flex-direction: column; gap: 15px; background: var(--card-bg);
+            padding: 20px; border-radius: 12px; box-shadow: var(--shadow); width: 100%;
+            max-width: 800px; align-items: center; margin-bottom: 30px; position: relative;
+        }
+        @media(min-width: 768px) { .circuit-board { flex-direction: row; justify-content: space-between; align-items: stretch; } }
+
+        .node { flex: 1; display: flex; flex-direction: column; align-items: center; width: 100%; }
+        .node-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; opacity: 0.7; }
+
+        .slot {
+            width: 100%; min-height: 80px; border: 2px dashed #ccc; border-radius: 8px;
+            display: flex; justify-content: center; align-items: center; text-align: center;
+            font-weight: bold; padding: 10px; box-sizing: border-box; background-color: var(--g2-slot-bg);
+            transition: all 0.3s; cursor: pointer;
+        }
+        .slot.locked { border-style: solid; color: white; cursor: default; }
+        .slot.primary { border-color: var(--primary); background: var(--primary); color: white; }
+        .slot.target-opposite { border-color: var(--g2-opposite); }
+        .slot.target-function { border-color: var(--g2-function); }
+        .slot.filled { border-style: solid; color: white; animation: popIn 0.3s; }
+
+        .connector { font-size: 1.5rem; color: var(--text-color); display: flex; align-items: center; justify-content: center; }
+
+        #g2-options-pool { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; width: 100%; max-width: 800px; padding-bottom: 20px;}
+        
+        .option-chip {
+            padding: 12px 20px; border-radius: 8px; background: var(--card-bg);
+            box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.1); cursor: pointer;
+            font-weight: 500; transition: transform 0.2s; user-select: none;
+        }
+        .option-chip:active { transform: scale(0.95); }
+        .option-chip.type-opposite { border-left: 4px solid var(--g2-opposite); }
+        .option-chip.type-function { border-left: 4px solid var(--g2-function); }
+        .option-chip.selected { opacity: 0; pointer-events: none; }
+
+        .check-circuit-btn {
+             width: 100%; max-width: 800px; padding: 15px; background: var(--text-color);
+             color: var(--bg-color); font-weight: bold; border: none; font-size: 1rem;
+             border-radius: 8px; cursor: pointer; margin-top: 10px;
+        }
+
+        /* --- MODALES Y FEEDBACK COMPARTIDOS --- */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(0,0,0,0.85); z-index: 200; justify-content: center;
+            align-items: center; padding: 20px;
+        }
+        .modal-content {
+            background-color: var(--card-bg); width: 100%; max-width: 600px; max-height: 80vh;
+            border-radius: 10px; padding: 20px; overflow-y: auto; position: relative;
+        }
+        .close-modal { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; cursor: pointer; }
+
+        .feedback-overlay {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255,255,255,0.9); display: flex; justify-content: center;
+            align-items: center; font-size: 2rem; font-weight: bold; border-radius: 12px;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 5;
+        }
+        body.dark-mode .feedback-overlay { background: rgba(0,0,0,0.9); }
+
+        .game-over-screen { text-align: center; display: none; padding: 20px; }
+        .score-big { font-size: 3rem; color: var(--primary); margin: 20px 0; }
+        
+        .error-item { border-bottom: 1px solid #ccc; padding: 10px 0; text-align: left;}
+        .wrong-tag { color: var(--error); text-decoration: line-through; margin-right: 10px;}
+        .correct-tag { color: var(--success); font-weight: bold; }
+
+        /* Animaciones Globales */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <h1 id="header-title">Suite Educativa</h1>
+    <div class="header-controls">
+        <button onclick="showMainMenu()">☰ Menú</button>
+        <button onclick="toggleTheme()">🌗 Tema</button>
+        <button onclick="restartCurrentGame()">↺ Reiniciar</button>
+    </div>
+</header>
+
+<!-- MENÚ PRINCIPAL -->
+<div id="main-menu">
+    <div class="menu-card" onclick="startGame1()">
+        <h2>🧩 Emparejamiento</h2>
+        <p>Identifica la emoción basada en su definición, intensidad o propósito.</p>
+    </div>
+    <div class="menu-card" onclick="startGame2()">
+        <h2>⚡ Circuitos Polares</h2>
+        <p>Construye el circuito emocional conectando opuestos y funciones.</p>
+    </div>
+</div>
+
+<!-- JUEGO 1: EMPAREJAMIENTO -->
+<div id="game-1-wrapper" class="game-wrapper">
+    <div class="scrollable-area">
+        <div id="g1-progress-container">
+            <div id="g1-progress-bar"></div>
+        </div>
+
+        <div class="card-stack" id="g1-card-stack">
+            <!-- Cartas generadas por JS -->
+        </div>
+
+        <div id="g1-game-over" class="game-over-screen">
+            <h2>¡Set Completado!</h2>
+            <p>Puntuación Final: <span id="g1-final-score">0</span></p>
+            <button class="emotion-btn" onclick="g1_showReview()" style="background-color: var(--error); margin-top:10px;">Ver Errores</button>
+            <button class="emotion-btn" onclick="g1_init()" style="background-color: var(--success); margin-top:10px;">Jugar de Nuevo</button>
+        </div>
+    </div>
+    
+    <div class="g1-controls" id="g1-controls-area">
+        <!-- Botones generados por JS -->
+    </div>
+</div>
+
+<!-- JUEGO 2: CIRCUITOS -->
+<div id="game-2-wrapper" class="game-wrapper">
+    <div class="scrollable-area">
+        <div id="g1-progress-container" style="width:100%; max-width:800px; margin-bottom:10px;">
+             <!-- Reutilizamos estilos pero ID diferente para lógica -->
+            <div id="g2-progress-bar" style="height:10px; background-color: var(--success); width: 0%; border-radius:5px;"></div>
+        </div>
+
+        <div id="g2-active-game" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+            <div class="circuit-board" id="g2-circuit-board">
+                <div class="feedback-overlay" id="g2-feedback">✅</div>
+                
+                <!-- Nodo 1 -->
+                <div class="node">
+                    <span class="node-label">Emoción Primaria</span>
+                    <div class="slot primary locked" id="g2-slot-primary">...</div>
+                </div>
+                <div class="connector">↔️</div>
+                <!-- Nodo 2 -->
+                <div class="node">
+                    <span class="node-label">Opuesto Polar</span>
+                    <div class="slot target-opposite" id="g2-slot-opposite" onclick="g2_returnItem('opposite')">?</div>
+                </div>
+                <div class="connector">=</div>
+                <!-- Nodo 3 -->
+                <div class="node">
+                    <span class="node-label">Función de Oposición</span>
+                    <div class="slot target-function" id="g2-slot-function" onclick="g2_returnItem('function')">?</div>
+                </div>
+            </div>
+
+            <p style="text-align: center; opacity: 0.6; margin-bottom: 10px;">Completa el circuito:</p>
+            <div id="g2-options-pool"></div>
+            <button class="check-circuit-btn" onclick="g2_checkCircuit()">COMPROBAR CIRCUITO</button>
+        </div>
+
+        <div id="g2-game-over" class="game-over-screen">
+            <h2>¡Sincronización Completa!</h2>
+            <div class="score-big" id="g2-final-score">100%</div>
+            <div id="g2-error-review-container" style="display:none; text-align: left; background: var(--card-bg); padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                <h3>Repaso de Errores:</h3>
+                <ul id="g2-error-list" style="padding-left: 20px;"></ul>
+            </div>
+            <button class="emotion-btn" style="background: var(--success);" onclick="g2_init()">Jugar de Nuevo</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DE REPASO (JUEGO 1) -->
+<div id="g1-review-modal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="document.getElementById('g1-review-modal').style.display='none'">&times;</span>
+        <h2>Repaso de Errores</h2>
+        <div id="g1-review-list"></div>
+    </div>
+</div>
+
+<script>
+    /* =========================================
+       DATOS DEL SISTEMA
+       ========================================= */
+    const rawDataJ1 = [
+        { emotion: "Alegría", details: [ { type: "Definición", text: "Es una emoción de valencia positiva que se experimenta como un estado de bienestar y satisfacción personal." }, { type: "Intensidad", text: "Varía desde la serenidad (calma) hasta el éxtasis (exaltación máxima)." }, { type: "Propósito", text: "Su propósito es el fortalecimiento de los vínculos sociales y la integración en el grupo, facilitando la atracción interpersonal y la resiliencia." } ] },
+        { emotion: "Confianza", details: [ { type: "Definición", text: "Es una emoción esencial que implica la creencia firme de que se puede actuar sin peligro de daño o perjuicio." }, { type: "Intensidad", text: "Se extiende desde la aceptación hasta la admiración." }, { type: "Propósito", text: "Su propósito es permitir la asociación y cooperación entre individuos, estableciendo lazos de seguridad necesarios para la convivencia social." } ] },
+        { emotion: "Miedo", details: [ { type: "Definición", text: "Es una reacción instintiva y universal ante la percepción de una amenaza o peligro inminente." }, { type: "Intensidad", text: "Inicia con la aprensión, pasa por el miedo y llega al terror o pánico." }, { type: "Propósito", text: "Su propósito es activar respuestas de supervivencia como la huida o el escape para poner a salvo al organismo." } ] },
+        { emotion: "Sorpresa", details: [ { type: "Definición", text: "Es considerada una emoción de naturaleza neutra, ya que es una reacción ante circunstancias cambiantes e imprevisibles en el entorno inmediato." }, { type: "Intensidad", text: "Se manifiesta desde la distracción hasta el asombro." }, { type: "Propósito", text: "Su fin es limpiar los canales sensoriales y dirigir los procesos cognitivos hacia el nuevo estímulo para facilitar la reacción apropiada." } ] },
+        { emotion: "Tristeza", details: [ { type: "Definición", text: "Es una respuesta emocional que surge ante la pérdida de un objeto o ser significativo, o tras una situación de fracaso." }, { type: "Intensidad", text: "Va desde el aislamiento (o melancolía) hasta el pesar o depresión." }, { type: "Propósito", text: "Su propósito es permitir al individuo obtener apoyo social y comunicar vulnerabilidad, activando la empatía de los demás para restaurar el equilibrio perdido." } ] },
+        { emotion: "Aversión", details: [ { type: "Definición", text: "Se define como una voluntad cruda de evitación ante estímulos potencialmente dañinos o desagradables, frecuentemente químicos o sensoriales." }, { type: "Intensidad", text: "Varía desde el aburrimiento (o tedio) hasta el aborrecimiento o asco profundo." }, { type: "Propósito", text: "Su propósito es el alejamiento de elementos indeseables o tóxicos para proteger la salud física y psicológica." } ] },
+        { emotion: "Ira", details: [ { type: "Definición", text: "Surge como una respuesta directa a una afrenta, frustración u obstáculo, especialmente cuando se atribuye a la voluntad de un tercero." }, { type: "Intensidad", text: "Se escala desde el enfado (o molestia) hasta la furia (o rabia)." }, { type: "Propósito", text: "Su propósito es movilizar la energía necesaria para el ataque o autodefensa, buscando eliminar los obstáculos que impiden alcanzar una meta." } ] },
+        { emotion: "Anticipación", details: [ { type: "Definición", text: "Consiste en la articulación de expectativas nítidas sobre eventos futuros, permitiendo al organismo prepararse de antemano." }, { type: "Intensidad", text: "Fluctúa desde el interés hasta la vigilancia o alerta extrema." }, { type: "Propósito", text: "Su propósito es facilitar el examen cercano del entorno y la planificación para responder eficazmente a lo que está por acontecer." } ] }
+    ];
+
+    const rawDataJ2 = [
+        { primary: "Alegría", opposite: "Tristeza", func: "Conectar vs. Retirarse" },
+        { primary: "Confianza", opposite: "Aversión", func: "Abrazar vs. Rechazar" },
+        { primary: "Miedo", opposite: "Ira", func: "Esconderse vs. Atacar" },
+        { primary: "Anticipación", opposite: "Sorpresa", func: "Examinar vs. Saltar hacia atrás" }
+    ];
+
+    /* =========================================
+       GESTIÓN GLOBAL
+       ========================================= */
+    let activeGame = null; // 1 o 2
+
+    function showMainMenu() {
+        activeGame = null;
+        document.getElementById('main-menu').style.display = 'flex';
+        document.getElementById('game-1-wrapper').style.display = 'none';
+        document.getElementById('game-2-wrapper').style.display = 'none';
+        document.getElementById('header-title').innerText = "Suite Educativa";
+    }
+
+    function startGame1() {
+        activeGame = 1;
+        document.getElementById('main-menu').style.display = 'none';
+        document.getElementById('game-1-wrapper').style.display = 'flex';
+        document.getElementById('header-title').innerText = "Emparejamiento";
+        g1_init();
+    }
+
+    function startGame2() {
+        activeGame = 2;
+        document.getElementById('main-menu').style.display = 'none';
+        document.getElementById('game-2-wrapper').style.display = 'flex';
+        document.getElementById('header-title').innerText = "Circuitos Polares";
+        g2_init();
+    }
+
+    function restartCurrentGame() {
+        if (!activeGame) return;
+        if(confirm("¿Reiniciar el juego actual?")) {
+            if (activeGame === 1) g1_init();
+            if (activeGame === 2) g2_init();
+        }
+    }
+
+    function toggleTheme() {
+        document.body.classList.toggle('dark-mode');
+    }
+
+    // Cerrar modales al hacer click fuera
+    window.onclick = function(event) {
+        const m1 = document.getElementById('g1-review-modal');
+        if (event.target == m1) m1.style.display = "none";
+    }
+
+    /* =========================================
+       LOGICA JUEGO 1: EMPAREJAMIENTO
+       ========================================= */
+    let g1_deck = [];
+    let g1_index = 0;
+    let g1_mistakes = [];
+    let g1_score = 0;
+
+    function g1_init() {
+        // Aplanar datos
+        g1_deck = [];
+        rawDataJ1.forEach(item => {
+            item.details.forEach(detail => {
+                g1_deck.push({
+                    text: detail.text, type: detail.type,
+                    correctAnswer: item.emotion, id: Math.random()
+                });
+            });
+        });
+        // Barajar
+        g1_deck.sort(() => Math.random() - 0.5);
+        
+        g1_index = 0;
+        g1_mistakes = [];
+        g1_score = 0;
+
+        document.getElementById('g1-game-over').style.display = 'none';
+        document.getElementById('g1-card-stack').style.display = 'block';
+        document.getElementById('g1-controls-area').style.display = 'grid';
+        
+        g1_renderControls();
+        g1_renderCard();
+        g1_updateProgress();
+    }
+
+    function g1_renderControls() {
+        const container = document.getElementById('g1-controls-area');
+        container.innerHTML = '';
+        const emotions = rawDataJ1.map(d => d.emotion);
+        
+        emotions.forEach(emo => {
+            const btn = document.createElement('button');
+            btn.className = 'emotion-btn';
+            btn.innerText = emo;
+            btn.onclick = () => g1_handleAnswer(emo);
+            container.appendChild(btn);
+        });
+    }
+
+    function g1_renderCard() {
+        const stack = document.getElementById('g1-card-stack');
+        stack.innerHTML = '';
+        if (g1_index >= g1_deck.length) { g1_endGame(); return; }
+
+        const cardData = g1_deck[g1_index];
+        const card = document.createElement('div');
+        card.className = 'flashcard';
+        card.innerHTML = `<h3>${cardData.type}</h3><p>${cardData.text}</p>`;
+        card.style.animation = "fadeIn 0.5s";
+        
+        // Efecto pila visual
+        if (g1_index + 1 < g1_deck.length) {
+            const next = document.createElement('div');
+            next.className = 'flashcard';
+            next.style.zIndex = -1; next.style.transform = "scale(0.95) translateY(10px)"; next.style.opacity = "0.5";
+            next.innerText = "...";
+            stack.appendChild(next);
+        }
+        stack.appendChild(card);
+    }
+
+    function g1_updateProgress() {
+        const pct = (g1_index / g1_deck.length) * 100;
+        document.getElementById('g1-progress-bar').style.width = pct + '%';
+    }
+
+    function g1_handleAnswer(selected) {
+        if (g1_index >= g1_deck.length) return;
+        const current = g1_deck[g1_index];
+        const cardEl = document.querySelector('#g1-card-stack .flashcard:last-child');
+
+        if (selected === current.correctAnswer) {
+            g1_score++;
+            cardEl.classList.add('slide-out-correct');
+            setTimeout(() => { g1_index++; g1_updateProgress(); g1_renderCard(); }, 300);
+        } else {
+            g1_mistakes.push({ q: current.text, type: current.type, wrong: selected, correct: current.correctAnswer });
+            cardEl.classList.add('shake-error');
+            setTimeout(() => { cardEl.classList.remove('shake-error'); }, 500);
+        }
+    }
+
+    function g1_endGame() {
+        document.getElementById('g1-card-stack').style.display = 'none';
+        document.getElementById('g1-controls-area').style.display = 'none';
+        document.getElementById('g1-game-over').style.display = 'block';
+        document.getElementById('g1-final-score').innerText = `${g1_score} / ${g1_deck.length}`;
+        document.getElementById('g1-progress-bar').style.width = '100%';
+    }
+
+    function g1_showReview() {
+        const list = document.getElementById('g1-review-list');
+        list.innerHTML = '';
+        if (g1_mistakes.length === 0) list.innerHTML = '<p style="color:var(--success)">Sin errores.</p>';
+        else {
+            g1_mistakes.forEach(m => {
+                const item = document.createElement('div');
+                item.className = 'error-item';
+                item.innerHTML = `<small style="color:var(--primary)">${m.type}</small><p>${m.q}</p><p>Tu respuesta: <span class="wrong-tag">${m.wrong}</span> | Correcta: <span class="correct-tag">${m.correct}</span></p>`;
+                list.appendChild(item);
+            });
+        }
+        document.getElementById('g1-review-modal').style.display = 'flex';
+    }
+
+    /* =========================================
+       LOGICA JUEGO 2: CIRCUITOS
+       ========================================= */
+    let g2_level = 0;
+    let g2_mistakes = [];
+    let g2_deck = [];
+    let g2_selection = { opposite: null, function: null };
+
+    function g2_init() {
+        g2_deck = [...rawDataJ2].sort(() => Math.random() - 0.5);
+        g2_level = 0;
+        g2_mistakes = [];
+        document.getElementById('g2-game-over').style.display = 'none';
+        document.getElementById('g2-active-game').style.display = 'flex';
+        g2_loadLevel();
+    }
+
+    function g2_loadLevel() {
+        if (g2_level >= g2_deck.length) { g2_endGame(); return; }
+
+        const data = g2_deck[g2_level];
+        g2_resetSlots();
+        
+        const pct = (g2_level / g2_deck.length) * 100;
+        document.getElementById('g2-progress-bar').style.width = pct + '%';
+        document.getElementById('g2-slot-primary').innerText = data.primary;
+
+        const pool = document.getElementById('g2-options-pool');
+        pool.innerHTML = '';
+        
+        let ops = rawDataJ2.map(d => ({ text: d.opposite, type: 'opposite' }));
+        let fns = rawDataJ2.map(d => ({ text: d.func, type: 'function' }));
+        let options = [...ops, ...fns].sort(() => Math.random() - 0.5);
+
+        options.forEach(opt => {
+            const btn = document.createElement('div');
+            btn.className = `option-chip type-${opt.type}`;
+            btn.innerText = opt.text;
+            btn.onclick = () => g2_selectOption(btn, opt.type, opt.text);
+            pool.appendChild(btn);
+        });
+    }
+
+    function g2_selectOption(el, type, text) {
+        if (el.classList.contains('selected')) return;
+        if (g2_selection[type]) g2_returnItem(type);
+
+        const slotId = type === 'opposite' ? 'g2-slot-opposite' : 'g2-slot-function';
+        const slot = document.getElementById(slotId);
+        
+        slot.innerText = text;
+        slot.classList.add('filled');
+        slot.style.backgroundColor = type === 'opposite' ? 'var(--g2-opposite)' : 'var(--g2-function)';
+        slot.style.color = 'white';
+        
+        el.classList.add('selected');
+        g2_selection[type] = { text: text, element: el };
+    }
+
+    function g2_returnItem(type) {
+        if (!g2_selection[type]) return;
+        g2_selection[type].element.classList.remove('selected');
+        
+        const slotId = type === 'opposite' ? 'g2-slot-opposite' : 'g2-slot-function';
+        const slot = document.getElementById(slotId);
+        slot.innerText = "?";
+        slot.classList.remove('filled');
+        slot.style.backgroundColor = '';
+        slot.style.color = '';
+        
+        g2_selection[type] = null;
+    }
+
+    function g2_resetSlots() {
+        g2_selection = { opposite: null, function: null };
+        ['g2-slot-opposite', 'g2-slot-function'].forEach(id => {
+            const s = document.getElementById(id);
+            s.innerText = "?"; s.className = s.className.replace('filled', '').replace('shake', '');
+            s.style.backgroundColor = ''; s.style.color = '';
+        });
+    }
+
+    function g2_checkCircuit() {
+        const correct = g2_deck[g2_level];
+        const sOp = g2_selection.opposite;
+        const sFn = g2_selection.function;
+
+        if (!sOp || !sFn) { alert("Rellena ambos espacios."); return; }
+
+        const okOp = sOp.text === correct.opposite;
+        const okFn = sFn.text === correct.func;
+
+        if (okOp && okFn) {
+            g2_showFeedback(true);
+            setTimeout(() => { g2_level++; g2_loadLevel(); }, 1000);
+        } else {
+            g2_showFeedback(false);
+            if (!okOp) document.getElementById('g2-slot-opposite').classList.add('shake');
+            if (!okFn) document.getElementById('g2-slot-function').classList.add('shake');
+            
+            g2_mistakes.push({
+                level: correct.primary, attempted: `${sOp.text} / ${sFn.text}`,
+                correct: `${correct.opposite} / ${correct.func}`
+            });
+            
+            setTimeout(() => {
+                document.getElementById('g2-slot-opposite').classList.remove('shake');
+                document.getElementById('g2-slot-function').classList.remove('shake');
+            }, 500);
+        }
+    }
+
+    function g2_showFeedback(success) {
+        const ov = document.getElementById('g2-feedback');
+        ov.innerText = success ? "✅ ¡CORRECTO!" : "❌ REVISA";
+        ov.style.color = success ? "var(--success)" : "var(--error)";
+        ov.style.opacity = "1";
+        setTimeout(() => ov.style.opacity = "0", 800);
+    }
+
+    function g2_endGame() {
+        document.getElementById('g2-active-game').style.display = 'none';
+        document.getElementById('g2-game-over').style.display = 'block';
+        document.getElementById('g2-progress-bar').style.width = '100%';
+        
+        const uniqueErrors = new Set(g2_mistakes.map(m => m.level)).size;
+        const score = Math.max(0, Math.round(((4 - uniqueErrors) / 4) * 100));
+        document.getElementById('g2-final-score').innerText = score + "%";
+
+        const list = document.getElementById('g2-error-list');
+        const cont = document.getElementById('g2-error-review-container');
+        list.innerHTML = '';
+        if (g2_mistakes.length > 0) {
+            cont.style.display = 'block';
+            g2_mistakes.forEach(m => {
+                const li = document.createElement('li');
+                li.innerHTML = `<strong>${m.level}</strong><br>Intento: <span style="color:var(--error)">${m.attempted}</span><br>Correcto: <span style="color:var(--success)">${m.correct}</span>`;
+                li.style.marginBottom = "10px";
+                list.appendChild(li);
+            });
+        } else {
+            cont.style.display = 'none';
+        }
+    }
+
+</script>
+
+</body>
+</html>
