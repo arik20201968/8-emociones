@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
     <title>Suite Educativa de Emociones</title>
     <style>
         /* --- ESTILOS GLOBALES Y VARIABLES --- */
@@ -22,6 +22,11 @@
             --g2-opposite: #e74c3c;
             --g2-function: #9b59b6;
             --g2-slot-bg: #e8e8e8;
+            
+            /* Variables responsive */
+            --header-height: 60px;
+            --mobile-padding: 10px;
+            --desktop-padding: 20px;
         }
 
         body.dark-mode {
@@ -47,6 +52,21 @@
             height: 100vh;
             transition: var(--transition);
             overflow: hidden;
+            font-size: 16px;
+            line-height: 1.4;
+        }
+
+        /* --- RESPONSIVE BASE --- */
+        @media (max-width: 768px) {
+            body {
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                font-size: 13px;
+            }
         }
 
         /* --- HEADER --- */
@@ -58,22 +78,80 @@
             justify-content: space-between;
             align-items: center;
             z-index: 100;
+            min-height: var(--header-height);
+            box-sizing: border-box;
         }
 
-        h1 { margin: 0; font-size: 1.1rem; }
+        h1 { 
+            margin: 0; 
+            font-size: 1.1rem; 
+        }
+        
+        .header-controls {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
         
         .header-controls button {
             background: none;
             border: 1px solid var(--text-color);
             color: var(--text-color);
-            padding: 5px 10px;
+            padding: 8px 12px;
             border-radius: 20px;
             cursor: pointer;
-            margin-left: 5px;
             font-size: 0.85rem;
             transition: 0.2s;
+            white-space: nowrap;
+            min-height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
-        .header-controls button:hover { background-color: rgba(0,0,0,0.05); }
+        .header-controls button:hover { 
+            background-color: rgba(0,0,0,0.05); 
+        }
+
+        /* Header responsive */
+        @media (max-width: 768px) {
+            header {
+                padding: 10px;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            
+            h1 {
+                font-size: 1rem;
+                flex: 1;
+                min-width: 200px;
+            }
+            
+            .header-controls {
+                gap: 8px;
+            }
+            
+            .header-controls button {
+                padding: 6px 10px;
+                font-size: 0.8rem;
+                min-height: 32px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header {
+                padding: 8px;
+            }
+            
+            h1 {
+                font-size: 0.9rem;
+            }
+            
+            .header-controls button {
+                padding: 5px 8px;
+                font-size: 0.75rem;
+                min-height: 28px;
+            }
+        }
 
         /* --- MENÚ PRINCIPAL --- */
         #main-menu {
@@ -83,7 +161,7 @@
             justify-content: center;
             align-items: center;
             gap: 20px;
-            padding: 20px;
+            padding: var(--desktop-padding);
             animation: fadeIn 0.5s;
         }
 
@@ -98,6 +176,7 @@
             cursor: pointer;
             border: 2px solid transparent;
             transition: transform 0.2s, border-color 0.2s;
+            box-sizing: border-box;
         }
 
         .menu-card:hover {
@@ -105,8 +184,62 @@
             border-color: var(--primary);
         }
 
-        .menu-card h2 { margin-top: 0; color: var(--primary); }
-        .menu-card p { opacity: 0.8; }
+        .menu-card:active {
+            transform: translateY(-2px);
+        }
+
+        .menu-card h2 { 
+            margin-top: 0; 
+            color: var(--primary); 
+            font-size: 1.5rem;
+        }
+        .menu-card p { 
+            opacity: 0.8; 
+            line-height: 1.5;
+        }
+
+        /* Menu responsive */
+        @media (max-width: 768px) {
+            #main-menu {
+                padding: var(--mobile-padding);
+                gap: 15px;
+                justify-content: flex-start;
+                padding-top: 20px;
+            }
+            
+            .menu-card {
+                padding: 20px;
+                max-width: none;
+            }
+            
+            .menu-card h2 {
+                font-size: 1.3rem;
+            }
+            
+            .menu-card p {
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            #main-menu {
+                gap: 12px;
+                padding: 8px;
+            }
+            
+            .menu-card {
+                padding: 15px;
+            }
+            
+            .menu-card h2 {
+                font-size: 1.2rem;
+                margin-bottom: 8px;
+            }
+            
+            .menu-card p {
+                font-size: 0.85rem;
+            }
+        }
 
         /* --- CONTENEDORES DE JUEGO --- */
         .game-wrapper {
@@ -121,46 +254,187 @@
         .scrollable-area {
             flex: 1;
             overflow-y: auto;
-            padding: 20px;
+            padding: var(--desktop-padding);
             display: flex;
             flex-direction: column;
             align-items: center;
         }
 
+        /* Scrollable area responsive */
+        @media (max-width: 768px) {
+            .scrollable-area {
+                padding: var(--mobile-padding);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .scrollable-area {
+                padding: 8px;
+            }
+        }
+
         /* --- ESTILOS JUEGO 1: EMPAREJAMIENTO --- */
         #g1-progress-container {
-            width: 100%; max-width: 600px; height: 10px; background-color: #ccc;
-            border-radius: 5px; margin-bottom: 20px; overflow: hidden;
+            width: 100%; 
+            max-width: 600px; 
+            height: 10px; 
+            background-color: #ccc;
+            border-radius: 5px; 
+            margin-bottom: 20px; 
+            overflow: hidden;
         }
-        #g1-progress-bar { height: 100%; width: 0%; background-color: var(--success); transition: width 0.3s; }
+        #g1-progress-bar { 
+            height: 100%; 
+            width: 0%; 
+            background-color: var(--success); 
+            transition: width 0.3s; 
+        }
 
         .card-stack {
-            position: relative; width: 100%; max-width: 600px; height: 220px;
-            perspective: 1000px; margin-bottom: 20px;
+            position: relative; 
+            width: 100%; 
+            max-width: 600px; 
+            height: 220px;
+            perspective: 1000px; 
+            margin-bottom: 20px;
         }
 
         .flashcard {
-            background-color: var(--card-bg); padding: 25px; border-radius: 12px;
-            box-shadow: var(--shadow); position: absolute; width: 100%; height: 100%;
-            box-sizing: border-box; top: 0; left: 0; transition: var(--transition);
-            display: flex; flex-direction: column; justify-content: center;
-            align-items: center; text-align: center; border: 2px solid transparent;
+            background-color: var(--card-bg); 
+            padding: 25px; 
+            border-radius: 12px;
+            box-shadow: var(--shadow); 
+            position: absolute; 
+            width: 100%; 
+            height: 100%;
+            box-sizing: border-box; 
+            top: 0; 
+            left: 0; 
+            transition: var(--transition);
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center;
+            align-items: center; 
+            text-align: center; 
+            border: 2px solid transparent;
         }
 
-        .flashcard h3 { font-size: 0.9rem; text-transform: uppercase; color: var(--primary); margin-bottom: 10px; letter-spacing: 1px; }
-        .flashcard p { font-size: 1.1rem; line-height: 1.5; margin: 0; }
+        .flashcard h3 { 
+            font-size: 0.9rem; 
+            text-transform: uppercase; 
+            color: var(--primary); 
+            margin-bottom: 10px; 
+            letter-spacing: 1px; 
+        }
+        .flashcard p { 
+            font-size: 1.1rem; 
+            line-height: 1.5; 
+            margin: 0; 
+        }
 
         .g1-controls {
-            width: 100%; max-width: 800px; display: grid; grid-template-columns: repeat(2, 1fr);
-            gap: 10px; padding: 10px; margin-top: auto;
+            width: 100%; 
+            max-width: 800px; 
+            display: grid; 
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px; 
+            padding: 10px; 
+            margin-top: auto;
         }
-        @media (min-width: 600px) { .g1-controls { grid-template-columns: repeat(4, 1fr); } }
-
+        
         .emotion-btn {
-            background-color: var(--primary); color: white; border: none; padding: 15px;
-            border-radius: 8px; font-size: 1rem; cursor: pointer; transition: transform 0.1s; font-weight: bold;
+            background-color: var(--primary); 
+            color: white; 
+            border: none; 
+            padding: 15px;
+            border-radius: 8px; 
+            font-size: 1rem; 
+            cursor: pointer; 
+            transition: transform 0.1s; 
+            font-weight: bold;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
         }
-        .emotion-btn:active { transform: scale(0.95); }
+        .emotion-btn:active { 
+            transform: scale(0.95); 
+        }
+
+        /* Juego 1 responsive */
+        @media (min-width: 600px) { 
+            .g1-controls { 
+                grid-template-columns: repeat(4, 1fr); 
+            } 
+        }
+
+        @media (max-width: 768px) {
+            .card-stack {
+                height: 180px;
+                margin-bottom: 15px;
+            }
+            
+            .flashcard {
+                padding: 20px;
+            }
+            
+            .flashcard h3 {
+                font-size: 0.8rem;
+                margin-bottom: 8px;
+            }
+            
+            .flashcard p {
+                font-size: 1rem;
+            }
+            
+            .g1-controls {
+                gap: 8px;
+                padding: 8px;
+            }
+            
+            .emotion-btn {
+                padding: 12px;
+                font-size: 0.9rem;
+                min-height: 44px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            #g1-progress-container {
+                margin-bottom: 15px;
+            }
+            
+            .card-stack {
+                height: 160px;
+                margin-bottom: 12px;
+            }
+            
+            .flashcard {
+                padding: 15px;
+            }
+            
+            .flashcard h3 {
+                font-size: 0.75rem;
+                margin-bottom: 6px;
+            }
+            
+            .flashcard p {
+                font-size: 0.9rem;
+                line-height: 1.4;
+            }
+            
+            .g1-controls {
+                gap: 6px;
+                padding: 6px;
+            }
+            
+            .emotion-btn {
+                padding: 10px;
+                font-size: 0.8rem;
+                min-height: 40px;
+            }
+        }
 
         /* Animaciones J1 */
         .slide-out-correct { transform: translateX(150%) rotate(10deg); opacity: 0; }
@@ -168,78 +442,476 @@
 
         /* --- ESTILOS JUEGO 2: CIRCUITOS --- */
         .circuit-board {
-            display: flex; flex-direction: column; gap: 15px; background: var(--card-bg);
-            padding: 20px; border-radius: 12px; box-shadow: var(--shadow); width: 100%;
-            max-width: 800px; align-items: center; margin-bottom: 30px; position: relative;
+            display: flex; 
+            flex-direction: column; 
+            gap: 15px; 
+            background: var(--card-bg);
+            padding: 20px; 
+            border-radius: 12px; 
+            box-shadow: var(--shadow); 
+            width: 100%;
+            max-width: 800px; 
+            align-items: center; 
+            margin-bottom: 30px; 
+            position: relative;
         }
-        @media(min-width: 768px) { .circuit-board { flex-direction: row; justify-content: space-between; align-items: stretch; } }
-
-        .node { flex: 1; display: flex; flex-direction: column; align-items: center; width: 100%; }
-        .node-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; opacity: 0.7; }
+        
+        .node { 
+            flex: 1; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            width: 100%; 
+        }
+        .node-label { 
+            font-size: 0.8rem; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+            margin-bottom: 8px; 
+            opacity: 0.7; 
+            text-align: center;
+        }
 
         .slot {
-            width: 100%; min-height: 80px; border: 2px dashed #ccc; border-radius: 8px;
-            display: flex; justify-content: center; align-items: center; text-align: center;
-            font-weight: bold; padding: 10px; box-sizing: border-box; background-color: var(--g2-slot-bg);
-            transition: all 0.3s; cursor: pointer;
+            width: 100%; 
+            min-height: 80px; 
+            border: 2px dashed #ccc; 
+            border-radius: 8px;
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            text-align: center;
+            font-weight: bold; 
+            padding: 10px; 
+            box-sizing: border-box; 
+            background-color: var(--g2-slot-bg);
+            transition: all 0.3s; 
+            cursor: pointer;
         }
-        .slot.locked { border-style: solid; color: white; cursor: default; }
-        .slot.primary { border-color: var(--primary); background: var(--primary); color: white; }
-        .slot.target-opposite { border-color: var(--g2-opposite); }
-        .slot.target-function { border-color: var(--g2-function); }
-        .slot.filled { border-style: solid; color: white; animation: popIn 0.3s; }
+        .slot.locked { 
+            border-style: solid; 
+            color: white; 
+            cursor: default; 
+        }
+        .slot.primary { 
+            border-color: var(--primary); 
+            background: var(--primary); 
+            color: white; 
+        }
+        .slot.target-opposite { 
+            border-color: var(--g2-opposite); 
+        }
+        .slot.target-function { 
+            border-color: var(--g2-function); 
+        }
+        .slot.filled { 
+            border-style: solid; 
+            color: white; 
+            animation: popIn 0.3s; 
+        }
 
-        .connector { font-size: 1.5rem; color: var(--text-color); display: flex; align-items: center; justify-content: center; }
+        .connector { 
+            font-size: 1.5rem; 
+            color: var(--text-color); 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+        }
 
-        #g2-options-pool { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; width: 100%; max-width: 800px; padding-bottom: 20px;}
+        #g2-options-pool { 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 10px; 
+            justify-content: center; 
+            width: 100%; 
+            max-width: 800px; 
+            padding-bottom: 20px;
+        }
         
         .option-chip {
-            padding: 12px 20px; border-radius: 8px; background: var(--card-bg);
-            box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.1); cursor: pointer;
-            font-weight: 500; transition: transform 0.2s; user-select: none;
+            padding: 12px 20px; 
+            border-radius: 8px; 
+            background: var(--card-bg);
+            box-shadow: var(--shadow); 
+            border: 1px solid rgba(0,0,0,0.1); 
+            cursor: pointer;
+            font-weight: 500; 
+            transition: transform 0.2s; 
+            user-select: none;
+            min-height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
         }
-        .option-chip:active { transform: scale(0.95); }
-        .option-chip.type-opposite { border-left: 4px solid var(--g2-opposite); }
-        .option-chip.type-function { border-left: 4px solid var(--g2-function); }
-        .option-chip.selected { opacity: 0; pointer-events: none; }
+        .option-chip:active { 
+            transform: scale(0.95); 
+        }
+        .option-chip.type-opposite { 
+            border-left: 4px solid var(--g2-opposite); 
+        }
+        .option-chip.type-function { 
+            border-left: 4px solid var(--g2-function); 
+        }
+        .option-chip.selected { 
+            opacity: 0; 
+            pointer-events: none; 
+        }
 
         .check-circuit-btn {
-             width: 100%; max-width: 800px; padding: 15px; background: var(--text-color);
-             color: var(--bg-color); font-weight: bold; border: none; font-size: 1rem;
-             border-radius: 8px; cursor: pointer; margin-top: 10px;
+             width: 100%; 
+             max-width: 800px; 
+             padding: 15px; 
+             background: var(--text-color);
+             color: var(--bg-color); 
+             font-weight: bold; 
+             border: none; 
+             font-size: 1rem;
+             border-radius: 8px; 
+             cursor: pointer; 
+             margin-top: 10px;
+             min-height: 48px;
+             display: flex;
+             align-items: center;
+             justify-content: center;
+        }
+
+        /* Juego 2 responsive */
+        @media(min-width: 768px) { 
+            .circuit-board { 
+                flex-direction: row; 
+                justify-content: space-between; 
+                align-items: stretch; 
+            } 
+        }
+
+        @media (max-width: 768px) {
+            .circuit-board {
+                padding: 15px;
+                gap: 12px;
+                margin-bottom: 20px;
+            }
+            
+            .node-label {
+                font-size: 0.75rem;
+                margin-bottom: 6px;
+            }
+            
+            .slot {
+                min-height: 60px;
+                padding: 8px;
+                font-size: 0.9rem;
+            }
+            
+            .connector {
+                font-size: 1.2rem;
+                margin: 5px 0;
+            }
+            
+            #g2-options-pool {
+                gap: 8px;
+                padding-bottom: 15px;
+            }
+            
+            .option-chip {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+            
+            .check-circuit-btn {
+                padding: 12px;
+                font-size: 0.9rem;
+                min-height: 44px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .circuit-board {
+                padding: 12px;
+                gap: 10px;
+                margin-bottom: 15px;
+            }
+            
+            .node-label {
+                font-size: 0.7rem;
+                margin-bottom: 5px;
+            }
+            
+            .slot {
+                min-height: 50px;
+                padding: 6px;
+                font-size: 0.8rem;
+            }
+            
+            .connector {
+                font-size: 1rem;
+                margin: 3px 0;
+            }
+            
+            #g2-options-pool {
+                gap: 6px;
+                padding-bottom: 12px;
+            }
+            
+            .option-chip {
+                padding: 8px 12px;
+                font-size: 0.8rem;
+            }
+            
+            .check-circuit-btn {
+                padding: 10px;
+                font-size: 0.8rem;
+                min-height: 40px;
+            }
         }
 
         /* --- MODALES Y FEEDBACK COMPARTIDOS --- */
         .modal {
-            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-            background-color: rgba(0,0,0,0.85); z-index: 200; justify-content: center;
-            align-items: center; padding: 20px;
+            display: none; 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            right: 0; 
+            bottom: 0;
+            background-color: rgba(0,0,0,0.85); 
+            z-index: 200; 
+            justify-content: center;
+            align-items: center; 
+            padding: 20px;
         }
         .modal-content {
-            background-color: var(--card-bg); width: 100%; max-width: 600px; max-height: 80vh;
-            border-radius: 10px; padding: 20px; overflow-y: auto; position: relative;
+            background-color: var(--card-bg); 
+            width: 100%; 
+            max-width: 600px; 
+            max-height: 80vh;
+            border-radius: 10px; 
+            padding: 20px; 
+            overflow-y: auto; 
+            position: relative;
+            box-sizing: border-box;
         }
-        .close-modal { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; cursor: pointer; }
+        .close-modal { 
+            position: absolute; 
+            top: 10px; 
+            right: 15px; 
+            font-size: 1.5rem; 
+            cursor: pointer; 
+            z-index: 1;
+        }
 
         .feedback-overlay {
-            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(255,255,255,0.9); display: flex; justify-content: center;
-            align-items: center; font-size: 2rem; font-weight: bold; border-radius: 12px;
-            opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 5;
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            right: 0; 
+            bottom: 0;
+            background: rgba(255,255,255,0.9); 
+            display: flex; 
+            justify-content: center;
+            align-items: center; 
+            font-size: 2rem; 
+            font-weight: bold; 
+            border-radius: 12px;
+            opacity: 0; 
+            pointer-events: none; 
+            transition: opacity 0.3s; 
+            z-index: 5;
         }
-        body.dark-mode .feedback-overlay { background: rgba(0,0,0,0.9); }
+        body.dark-mode .feedback-overlay { 
+            background: rgba(0,0,0,0.9); 
+        }
 
-        .game-over-screen { text-align: center; display: none; padding: 20px; }
-        .score-big { font-size: 3rem; color: var(--primary); margin: 20px 0; }
+        .game-over-screen { 
+            text-align: center; 
+            display: none; 
+            padding: 20px; 
+        }
+        .score-big { 
+            font-size: 3rem; 
+            color: var(--primary); 
+            margin: 20px 0; 
+        }
         
-        .error-item { border-bottom: 1px solid #ccc; padding: 10px 0; text-align: left;}
-        .wrong-tag { color: var(--error); text-decoration: line-through; margin-right: 10px;}
-        .correct-tag { color: var(--success); font-weight: bold; }
+        .error-item { 
+            border-bottom: 1px solid #ccc; 
+            padding: 10px 0; 
+            text-align: left;
+        }
+        .wrong-tag { 
+            color: var(--error); 
+            text-decoration: line-through; 
+            margin-right: 10px;
+        }
+        .correct-tag { 
+            color: var(--success); 
+            font-weight: bold; 
+        }
+
+        /* Modales responsive */
+        @media (max-width: 768px) {
+            .modal {
+                padding: 10px;
+            }
+            
+            .modal-content {
+                padding: 15px;
+                max-height: 85vh;
+            }
+            
+            .close-modal {
+                top: 8px;
+                right: 12px;
+                font-size: 1.3rem;
+            }
+            
+            .feedback-overlay {
+                font-size: 1.5rem;
+            }
+            
+            .game-over-screen {
+                padding: 15px;
+            }
+            
+            .score-big {
+                font-size: 2.5rem;
+                margin: 15px 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .modal {
+                padding: 5px;
+            }
+            
+            .modal-content {
+                padding: 12px;
+                max-height: 90vh;
+            }
+            
+            .close-modal {
+                top: 5px;
+                right: 10px;
+                font-size: 1.2rem;
+            }
+            
+            .feedback-overlay {
+                font-size: 1.2rem;
+            }
+            
+            .game-over-screen {
+                padding: 12px;
+            }
+            
+            .score-big {
+                font-size: 2rem;
+                margin: 12px 0;
+            }
+            
+            .error-item {
+                padding: 8px 0;
+                font-size: 0.9rem;
+            }
+        }
 
         /* Animaciones Globales */
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
         @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+        /* --- MEJORAS TÁCTILES Y ACCESIBILIDAD --- */
+        * {
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        /* Permitir selección de texto en elementos específicos */
+        .flashcard p, .error-item, .modal-content p {
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+            user-select: text;
+        }
+
+        /* Mejorar área de toque para elementos interactivos */
+        .emotion-btn, .option-chip, .check-circuit-btn, .slot, .menu-card {
+            touch-action: manipulation;
+        }
+
+        /* Feedback visual mejorado para touch */
+        .emotion-btn:active, .option-chip:active, .check-circuit-btn:active, .menu-card:active {
+            opacity: 0.8;
+        }
+
+        /* Prevenir zoom accidental en inputs */
+        input, select, textarea {
+            font-size: 16px;
+        }
+
+        /* Scroll suave en móviles */
+        .scrollable-area {
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
+        }
+
+        /* Orientación landscape en móviles */
+        @media screen and (max-height: 500px) and (orientation: landscape) {
+            header {
+                padding: 5px 10px;
+                min-height: 40px;
+            }
+            
+            h1 {
+                font-size: 0.9rem;
+            }
+            
+            .header-controls button {
+                padding: 4px 8px;
+                font-size: 0.7rem;
+                min-height: 24px;
+            }
+            
+            .scrollable-area {
+                padding: 5px;
+            }
+            
+            .card-stack {
+                height: 120px;
+            }
+            
+            .flashcard {
+                padding: 10px;
+            }
+            
+            .flashcard h3 {
+                font-size: 0.7rem;
+                margin-bottom: 4px;
+            }
+            
+            .flashcard p {
+                font-size: 0.8rem;
+            }
+            
+            .emotion-btn {
+                padding: 8px;
+                font-size: 0.75rem;
+                min-height: 32px;
+            }
+            
+            .circuit-board {
+                padding: 8px;
+                gap: 8px;
+            }
+            
+            .slot {
+                min-height: 40px;
+                padding: 4px;
+                font-size: 0.75rem;
+            }
+        }
 
     </style>
 </head>
